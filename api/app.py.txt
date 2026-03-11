@@ -1,0 +1,41 @@
+from fastapi import FastAPI
+
+app = FastAPI()
+
+@app.get("/")
+def home():
+    return {"message": "Smart Ambulance AI API"}
+
+@app.post("/predict")
+def predict(vitals: dict):
+
+    hr = vitals["hr"]
+    spo2 = vitals["spo2"]
+    bp_sys = vitals["bp_sys"]
+
+    risk = 0
+
+    if hr > 120:
+        risk += 2
+
+    if spo2 < 92:
+        risk += 3
+
+    if bp_sys > 150:
+        risk += 2
+
+    if risk >= 6:
+        level = "Critical"
+    elif risk >= 3:
+        level = "Medium"
+    else:
+        level = "Low"
+
+    confidence = risk / 7
+
+    return {
+        "anomaly": risk >= 3,
+        "risk_score": risk,
+        "confidence": confidence,
+        "risk_level": level
+    }
